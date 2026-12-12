@@ -1,0 +1,364 @@
+% ============================================================================
+% RiftLedger — Manual de Usuario Independiente
+% Compatible 100% con Overleaf (compilador recomendado: pdfLaTeX)
+% ============================================================================
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm, headheight=15pt}
+\usepackage{lmodern}
+\usepackage[htt]{hyphenat}
+\emergencystretch=2.5em
+\renewcommand{\_}{\textunderscore\penalty100\hspace{0pt}}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{enumitem}
+
+\definecolor{uvblue}{HTML}{003865}
+\definecolor{uvgreen}{HTML}{1B7A43}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeborder}{HTML}{D0D7DE}
+\definecolor{muted}{HTML}{57606A}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=uvblue,
+    urlcolor=uvblue,
+    pdftitle={RiftLedger — Manual de Usuario},
+    pdfauthor={Angelo Vera Pawling}
+}
+
+% Datos editables de portada
+\newcommand{\universidad}{Universidad Veracruzana}
+\newcommand{\regionuv}{Región Veracruz--Boca del Río}
+\newcommand{\facultad}{Facultad de Ingeniería Eléctrica y Electrónica (FIEE)}
+\newcommand{\carrera}{Ingeniería Informática (IINF)}
+\newcommand{\materia}{Bases de Datos Avanzadas (BDA)}
+\newcommand{\periodo}{2026--2}
+\newcommand{\alumno}{Angelo Vera Pawling}
+\newcommand{\matricula}{S21027320}
+\newcommand{\docente}{Y. Berumen D. (YBD)}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\materia{} --- Proyecto Final}
+\fancyhead[R]{\small\color{muted}RiftLedger --- Manual de Usuario}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\renewcommand{\lstlistingname}{Código}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\lstdefinestyle{consola}{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+\lstset{style=consola}
+
+% Helper seguro: compila incluso antes de colocar las capturas PNG en figuras/
+\newcommand{\capturaOpcional}[3]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{figuras/#1}{%
+            \includegraphics[width=0.92\textwidth]{figuras/#1}%
+        }{%
+            \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.0cm}
+                \color{muted}\textbf{[Captura ilustrativa recomendada]}\\[4pt]
+                Coloca el archivo \texttt{figuras/\detokenize{#1}} para mostrar la imagen automáticamente.
+                \vspace{1.0cm}}}%
+        }
+        \caption{#2}
+        \label{fig:#3}
+    \end{figure}
+}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA
+% ============================================================================
+\begin{titlepage}
+    \centering
+    {\Large\bfseries\color{uvblue}\MakeUppercase{\universidad}\par}
+    \vspace{0.2cm}
+    {\large\color{uvblue}\regionuv\par}
+    \vspace{0.15cm}
+    {\normalsize\bfseries\facultad\par}
+    {\normalsize\carrera\par}
+
+    \vspace{1.0cm}
+    \textcolor{uvgreen}{\rule{\textwidth}{2pt}}
+    \vspace{0.9cm}
+
+    {\small\bfseries\color{muted}MANUAL DE USUARIO --- PROYECTO FINAL\par}
+    \vspace{0.2cm}
+    {\Large\bfseries\materia\par}
+
+    \vspace{1.0cm}
+    {\huge\bfseries\color{uvblue}RiftLedger\par}
+    \vspace{0.25cm}
+    {\Large\bfseries Manual de Usuario\par}
+    \vspace{0.3cm}
+    {\large\itshape Gestor de Torneos y Analítica de LoL Esports\par}
+    \vspace{0.25cm}
+    {\normalsize Guía paso a paso de instalación, carga de \texttt{data/seed\_2026.json},\\control de acceso RBAC y operación completa de las 8 secciones\par}
+
+    \vspace{0.9cm}
+    \textcolor{uvgreen}{\rule{0.6\textwidth}{1pt}}
+    \vspace{1.0cm}
+
+    \begin{tabular}{rl}
+        \textbf{Estudiante:} & \alumno \\
+        \textbf{Matrícula:}  & \matricula \\
+        \textbf{Programa:}   & \carrera \\
+        \textbf{Docente:}    & \docente \\
+        \textbf{Periodo:}    & \periodo \\
+    \end{tabular}
+
+    \vfill
+    {\normalsize Veracruz, Ver. --- \today\par}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+% ============================================================================
+% 1. REQUISITOS PREVIOS
+% ============================================================================
+\section{Requisitos Previos}
+Antes de instalar y ejecutar el sistema, verifica que tu equipo cuenta con:
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Sistema operativo:} Linux (recomendado, probado en Debian/Ubuntu), macOS o Windows con WSL2.
+    \item \textbf{Python 3.10 o superior} con el módulo \texttt{python3-venv} habilitado (probado con Python 3.13).
+    \item \textbf{Docker} en ejecución (con \texttt{docker compose} o CLI \texttt{docker}; el \texttt{Makefile} detecta cualquiera de los dos automáticamente).
+    \item \textbf{GNU Make} (\texttt{make}) y \textbf{Git}.
+    \item \textbf{Conexión a internet} para descargar las dependencias de Python, la imagen \texttt{mongo:8} y sincronizar los catálogos oficiales de \textbf{campeones} y \textbf{objetos/baratijas} desde la API pública Riot Data Dragon.
+\end{itemize}
+
+% ============================================================================
+% 2. INSTALACIÓN, DATASET 2026 Y CONFIGURACIÓN PASO A PASO
+% ============================================================================
+\section{Instalación y Configuración (Flujo en 2 Fases)}
+
+\subsection{Paso 1: Clonar el repositorio}
+\begin{lstlisting}[language=bash]
+git clone https://github.com/Moonlight-Pawling/RiftLedger.git
+cd RiftLedger
+\end{lstlisting}
+
+\subsection{Paso 2: Instalación guiada desde cero (\texttt{make instalar})}
+El comando principal automatiza la puesta en marcha en dos etapas: primero prepara la infraestructura obligatoria (Docker MongoDB 8 en modo Replica Set \texttt{rs0}, entorno virtual \texttt{.venv}, 6 colecciones con validadores \texttt{\$jsonSchema}, 26 índices personalizados y creación interactiva de tu administrador RBAC) y después te permite elegir el estado inicial de datos:
+
+\begin{lstlisting}[language=bash]
+make instalar
+\end{lstlisting}
+
+Durante el proceso observarás:
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Creación del administrador RBAC:} si la base \texttt{rift\_ledger\_db} aún no tiene usuarios, la terminal solicitará:
+    \begin{itemize}
+        \item \textit{Nombre del usuario administrador} (mínimo 3 caracteres).
+        \item \textit{Contraseña} y \textit{Confirmación} (mínimo 6 caracteres, entrada oculta).
+    \end{itemize}
+    El usuario se crea nativamente en MongoDB con los roles \texttt{readWrite} y \texttt{userAdmin}.
+    \item \textbf{Selección del estado de datos:}
+    \begin{itemize}
+        \item \textbf{Opción \texttt{[1]} --- Programa PELADO:} deja las 6 colecciones vacías (\texttt{0} registros), listo para capturar datos manualmente y sincronizar campeones u objetos con Riot cuando gustes.
+        \item \textbf{Opción \texttt{[2]} --- Temporada Oficial 2026:} ejecuta \texttt{scripts/cargar\_seed\_2026.py}, sincroniza en vivo los catálogos de campeones y objetos/baratijas desde Riot Data Dragon y carga el archivo \texttt{data/seed\_2026.json} (16 regiones, 73 equipos, 306 jugadores, 40 torneos, 983 series reales y 2,505 mapas oficiales con drafts y builds).
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Acerca de la carpeta \texttt{data/} y \texttt{data/seed\_2026.json}}
+El proyecto separa los \textbf{datos de prueba} de la \textbf{lógica de carga}:
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{data/seed\_2026.json}: archivo JSON estructurado con el dataset oficial verificado de la temporada 2026 de LoL Esports (regiones Tier 1 y Tier 2, equipos activos e históricos, jugadores reales, asignaciones de roster 60/60, 40 torneos locales e internacionales con brackets oficiales y pools de campeones/builds por rol).
+    \item \texttt{scripts/cargar\_seed\_2026.py}: script cargador que lee \texttt{data/seed\_2026.json} (configurable mediante \texttt{-{}-archivo <ruta>}), descarga en vivo \texttt{campeones} y \texttt{objetos} desde Riot Data Dragon y puebla MongoDB respetando validadores, transacciones ACID y usuarios RBAC existentes.
+\end{itemize}
+Nota: los catálogos de \textbf{campeones} y \textbf{objetos} nunca se guardan como JSON estáticos en \texttt{data/}; siempre se obtienen en vivo desde Riot Data Dragon para reflejar el parche vigente (\texttt{parche\_actual}).
+
+\subsection{Paso 3: Iniciar la aplicación web}
+\begin{lstlisting}[language=bash]
+make run
+\end{lstlisting}
+Streamlit abrirá la interfaz en \url{http://localhost:8501}.
+
+\subsection{Resumen rápido de comandos \texttt{Makefile}}
+\begin{table}[H]
+\centering
+\begin{tabular}{L{4.0cm}L{10.8cm}}
+\toprule
+\textbf{Comando} & \textbf{Acción} \\
+\midrule
+\texttt{make help} & Muestra la lista completa de comandos disponibles. \\
+\texttt{make bootstrap} & Levanta solo la infraestructura base (Docker + \texttt{.venv} + esquema + admin). \\
+\texttt{make pelado} & Limpia las 6 colecciones a \texttt{0} registros conservando los usuarios RBAC. \\
+\texttt{make seed-2026} & Carga \texttt{data/seed\_2026.json} y sincroniza campeones y objetos desde Riot API. \\
+\texttt{make sync-campeones} & Actualiza únicamente la colección \texttt{campeones} desde Riot Data Dragon. \\
+\texttt{make sync-objetos} & Actualiza únicamente la colección \texttt{objetos} (objetos y baratijas) desde Riot API. \\
+\texttt{make run} & Inicia la aplicación web Streamlit dentro de \texttt{.venv}. \\
+\texttt{make analitica} & Ejecuta los 10 pipelines analíticos y muestra \texttt{explain()} en terminal. \\
+\texttt{make db-down} & Detiene MongoDB conservando los datos en el volumen Docker. \\
+\texttt{make clean-all} & Elimina contenedor, volumen de BD, \texttt{.venv} y cachés (reinicio total). \\
+\bottomrule
+\end{tabular}
+\caption{Comandos principales de operación del proyecto.}
+\label{tab:comandos_make}
+\end{table}
+
+% ============================================================================
+% 3. INICIO DE SESIÓN, PERFILES RBAC Y NAVEGACIÓN
+% ============================================================================
+\section{Inicio de Sesión, Perfiles RBAC y Navegación General}
+
+\subsection{Autenticación contra MongoDB y adaptación por perfil}
+En la barra lateral izquierda ingresa el \textbf{Usuario} y \textbf{Contraseña} creados durante \texttt{make instalar} (o asignados por un administrador) y haz clic en \textbf{Iniciar sesión}. Una vez autenticado, el Centro de Control lateral muestra en tiempo real:
+\begin{itemize}[leftmargin=1.2cm]
+    \item Estado de \textbf{Transacciones ACID}: \textit{Activas (rs0)} en Replica Set o \textit{Standalone} sin replicación.
+    \item Tu \textbf{Perfil RBAC} activo:
+    \begin{itemize}
+        \item \textbf{Administrador} (\texttt{readWrite} + \texttt{userAdmin}): acceso completo de lectura, escritura, sincronización y gestión de cuentas en \textit{Usuarios (RBAC)}.
+        \item \textbf{Organizador} (\texttt{readWrite}): lectura, escritura completa de entidades/torneos y sincronización con Riot API, sin gestión de cuentas.
+        \item \textbf{Analista} (\texttt{read}): modo estricto de \textbf{solo lectura}. La interfaz oculta automáticamente todos los botones de creación, edición, borrado y sincronización, manteniendo acceso total a consultas, brackets, catálogos y los 10 pipelines analíticos.
+    \end{itemize}
+    \item Contadores en vivo de las \textbf{6 colecciones} + series, búsqueda global instantánea, parche vigente de Riot (\texttt{parche\_actual}) y botón \textbf{Cerrar sesión}.
+\end{itemize}
+
+\capturaOpcional{mu_01_login.png}{Pantalla de inicio de sesión con autenticación directa contra MongoDB y Centro de Control en la barra lateral.}{mu_login}
+
+\subsection{Barra de navegación horizontal}
+En la parte superior de la pantalla se muestran las \textbf{8 secciones principales}:
+\begin{center}
+\small
+\texttt{Regiones} $\cdot$ \texttt{Equipos y Rosters} $\cdot$ \texttt{Jugadores} $\cdot$ \texttt{Campeones} $\cdot$ \texttt{Objetos} $\cdot$ \texttt{Torneos} $\cdot$ \texttt{Analítica y Consultas} $\cdot$ \texttt{Usuarios (RBAC)}
+\end{center}
+En las secciones de gestión (\textit{Regiones}, \textit{Equipos y Rosters}, \textit{Jugadores} y \textit{Torneos}) se utiliza un patrón uniforme \textbf{maestro--detalle}: primero ves la tabla o cuadrícula de registros y, si tu cuenta tiene permisos de escritura, un botón inferior derecho para crear un nuevo elemento; al seleccionar un registro se abre su detalle y las acciones permitidas para tu perfil.
+
+% ============================================================================
+% 4. GUÍA DE USO POR SECCIÓN
+% ============================================================================
+\section{Guía de Uso por Sección}
+
+\subsection{Regiones}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Filtra por categoría (\texttt{Todas}, \texttt{Tier 1}, \texttt{Tier 2}, \texttt{Tier 3}) o busca por nombre, acrónimo, sede u organizador.
+    \item Selecciona una región de la tabla para consultar sus estadísticas agregadas (equipos, jugadores, torneos locales y palmarés), modificar sus datos (si cambias el acrónimo, se propaga atómicamente a sus torneos) o eliminarla (bloqueado si tiene dependencias).
+    \item Con perfil de escritura, usa el botón inferior derecho \textbf{Crear región} para dar de alta una liga nueva.
+\end{enumerate}
+\capturaOpcional{mu_02_regiones.png}{Listado de regiones Tier 1, Tier 2 y Tier 3 con detalle y creación controlada por RBAC.}{mu_regiones}
+
+\subsection{Equipos y Rosters}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Filtra por región, estado (\texttt{Activo}, \texttt{Disuelto}, \texttt{Cambio de nombre}) o texto libre.
+    \item Al seleccionar un equipo puedes:
+    \begin{itemize}
+        \item Consultar o editar datos generales, patrocinadores y estado (si eliges \texttt{Cambio de nombre}, debes indicar el nuevo nombre oficial; renombrar el equipo actualiza en cascada a sus jugadores y series).
+        \item Gestionar su \textbf{Roster titular de 5 posiciones}: asignar un jugador a una posición (transacción ACID multi-colección) o liberar la posición dejándolo como \texttt{Free Agent}.
+        \item Eliminar el equipo (bloqueado si participa o registra series en algún torneo).
+    \end{itemize}
+    \item Con perfil de escritura, usa \textbf{Crear equipo} (abajo a la derecha) para registrar una nueva organización.
+\end{enumerate}
+\capturaOpcional{mu_03_equipos.png}{Gestión de Equipos y asignación atómica del Roster titular de 5 posiciones.}{mu_equipos}
+
+\subsection{Jugadores}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Filtra por región, posición (\texttt{Top Laner} a \texttt{Support}), estado (\texttt{Con equipo} / \texttt{Free Agent}) o búsqueda por alias, nombre o país.
+    \item Selecciona un jugador para ver su ficha, editar datos biográficos o eliminarlo (si ocupaba un puesto en un roster, su eliminación libera automáticamente dicha posición en transacción ACID).
+    \item Con perfil de escritura, usa \textbf{Añadir jugador} (abajo a la derecha) para registrar nuevos jugadores.
+\end{enumerate}
+\capturaOpcional{mu_04_jugadores.png}{Directorio de jugadores profesionales con filtros por rol, región y estado de contrato.}{mu_jugadores}
+
+\subsection{Campeones (Solo lectura + Riot Data Dragon)}
+Esta sección muestra el catálogo oficial sincronizado desde Riot Games sin edición manual:
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Si iniciaste en \textbf{Modo Pelado} o salió un parche nuevo, pulsa \textbf{Sincronizar desde Riot API} (visible para \textit{Administrador} y \textit{Organizador}) para descargar o actualizar automáticamente todos los campeones usando \texttt{parche\_actual}.
+    \item Alterna entre \textbf{Tarjetas} con miniaturas CDN y \textbf{Tabla}.
+    \item Filtra por \textbf{Clase}, \textbf{Subclase} o busca por nombre, título o biografía.
+\end{enumerate}
+\capturaOpcional{mu_05_campeones.png}{Catálogo visual de campeones sincronizado dinámicamente con Riot Data Dragon.}{mu_campeones}
+
+\subsection{Objetos y Baratijas (Solo lectura + Riot Data Dragon)}
+Sigue exactamente el mismo comportamiento dinámico que \textit{Campeones}, conectado al endpoint oficial \texttt{item.json} de Riot Data Dragon:
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Pulsa \textbf{Sincronizar desde Riot API} (visible para cuentas con escritura) o ejecuta \texttt{make sync-objetos} para cargar los 218 elementos de Grieta del Invocador (\textbf{215 objetos regulares} y \textbf{3 baratijas oficiales}: \textit{Centinela Invisible}, \textit{Alteración de Visión Lejana} y \textit{Lente del Oráculo}).
+    \item Filtra por \textbf{Tipo} (\texttt{Todos}, \texttt{Objetos}, \texttt{Baratijas}), por \textbf{Categoría} (\texttt{Botas}, \texttt{Daño Físico}, \texttt{Poder de Habilidad}, \texttt{Tanque y Defensa}, \texttt{Soporte y Utilidad}, \texttt{Jungla y Consumibles}, \texttt{Baratija}) o busca por nombre y descripción.
+    \item Alterna entre vista paginada de \textbf{Tarjetas} (con icono CDN, insignia de costo en oro o baratija y descripción limpia) y vista de \textbf{Tabla}.
+\end{enumerate}
+\capturaOpcional{mu_05b_objetos.png}{Catálogo visual de objetos y baratijas sincronizado desde Riot Data Dragon con filtros por tipo y categoría.}{mu_objetos}
+
+\subsection{Torneos, Brackets, Fearless Draft y Builds 5v5}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Filtra por alcance (\texttt{local} / \texttt{internacional}), región, \textbf{parche} o búsqueda libre.
+    \item Con perfil de escritura, pulsa \textbf{Añadir torneo} (abajo a la derecha) para crear un torneo local (\textit{Fase regular}, \textit{Playoffs} vinculado a su fase regular o \textit{Qualifier}) o internacional indicando su \textbf{parche}, sede y bolsa de premios.
+    \item Al abrir un torneo tendrás tres sub-vistas:
+    \begin{itemize}
+        \item \textbf{Fases y Bracket:} aplica cualquiera de las 8 plantillas oficiales, visualiza tablas de Round Robin, grupos, rondas suizas o llaves de playoffs en español; registra series con \textbf{fecha}, formato (\texttt{Bo1}/\texttt{Bo3}/\texttt{Bo5}) e \textbf{interruptor Fearless Draft} (habilitado únicamente para fechas $\ge$ \textbf{14/07/2022}); y captura los \textbf{drafts 5v5 por mapa} seleccionando para cada uno de los 10 jugadores su campeón, \textbf{hasta 6 objetos regulares} y \textbf{1 baratija} en su espacio exclusivo, visualizados como iconos con \textit{tooltip} debajo de cada jugador.
+        \item \textbf{Resultados y Premios:} asigna posiciones finales y reparto de premios validando unicidad de campeón y tope del \textit{prize pool}.
+        \item \textbf{Editar / Eliminar:} actualiza metadatos del torneo o elimínalo (oculto para el perfil \textit{Analista}).
+    \end{itemize}
+\end{enumerate}
+\capturaOpcional{mu_06_torneos_brackets.png}{Vista de torneo con bracket interactivo en español, Fearless Draft, drafts 5v5 y franja de 6 objetos + baratija por jugador.}{mu_torneos}
+
+\subsection{Analítica y Consultas}
+Reúne los \textbf{10 pipelines del Aggregation Framework} organizados en 5 sub-vistas interactivas:
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Equipos y Títulos:} premios acumulados, rankings globales y regionales con \texttt{\$setWindowFields}, y rendimiento en series y mapas.
+    \item \textbf{Regiones y Splits:} dominancia internacional vs.\ local y vista unificada \textit{Fase regular + Playoffs} (auto-\texttt{\$lookup}).
+    \item \textbf{Jugadores:} demografía, edades (\texttt{\$dateDiff}), \textit{imports} y palmarés cruzando 4 colecciones.
+    \item \textbf{Meta de Campeones y Objetos:} filtros por alcance, posición, parche y \textit{Solo Fearless Draft} para el meta de campeones (Pipeline \#8), seguido del análisis de \textbf{Meta de Objetos y Baratijas en Builds 5v5} (Pipeline \#10) con gráfica Altair, tabla con iconos y desglose por categoría y baratija.
+    \item \textbf{Formatos y Fearless Draft:} comparativa Bo1/Bo3/Bo5, tabla de \textit{Silver Scrapes} (3--2) y diversidad real de campeones por serie (\texttt{\$reduce} + \texttt{\$setUnion}).
+\end{itemize}
+Debajo de cada bloque encontrarás el desplegable \textbf{Inspector técnico MongoDB}, que muestra las métricas en vivo de \texttt{explain(executionStats)} y el pipeline completo en JSON.
+\capturaOpcional{mu_07_analitica.png}{Pestaña Analítica y Consultas con gráficas Altair, meta de objetos/baratijas e Inspector técnico MongoDB.}{mu_analitica}
+
+\subsection{Usuarios (RBAC)}
+La pestaña aparece en la barra superior; si inicias sesión sin el privilegio \texttt{userAdmin}, muestra un aviso explicativo de acceso restringido. Para cuentas con rol \textbf{Administrador}:
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Consulta el listado nativo de usuarios registrados en \texttt{rift\_ledger\_db} con sus roles activos.
+    \item Crea nuevas cuentas eligiendo entre \textbf{Administrador} (\texttt{readWrite} + \texttt{userAdmin}), \textbf{Organizador} (\texttt{readWrite}) o \textbf{Analista} (\texttt{read}, solo lectura).
+    \item Elimina cuentas existentes (el sistema impide que un administrador elimine su propia sesión activa).
+\end{enumerate}
+\capturaOpcional{mu_08_rbac.png}{Panel de administración de usuarios y roles RBAC nativos de MongoDB.}{mu_rbac}
+
+% ============================================================================
+% 5. SOLUCIÓN DE PROBLEMAS FRECUENTES
+% ============================================================================
+\section{Solución de Problemas Frecuentes}
+\begin{longtable}{L{4.8cm}L{10.0cm}}
+\toprule
+\textbf{Situación} & \textbf{Solución} \\
+\midrule
+\endhead
+Error \texttt{Connection refused} en \texttt{localhost:27017} & El contenedor Docker de MongoDB no está corriendo. Ejecuta \texttt{make db-up} y vuelve a intentarlo. \\
+Transacciones ACID aparecen como \textit{Standalone} & El servidor MongoDB corre sin Replica Set. Ejecuta \texttt{make clean-all} y luego \texttt{make instalar} para levantarlo con \texttt{rs0}. \\
+Error de autenticación al iniciar sesión & Verifica que el usuario y la contraseña correspondan a una cuenta creada en \texttt{rift\_ledger\_db} (no uses \texttt{root} de \texttt{admin} en el login web). \\
+No aparecen botones de crear, editar o sincronizar & Iniciaste sesión con un perfil \textbf{Analista} (solo lectura). Inicia sesión como \textbf{Organizador} o \textbf{Administrador} para modificar datos. \\
+El interruptor de Fearless Draft está deshabilitado & Es el comportamiento esperado para fechas anteriores al \textbf{14 de julio de 2022}. Selecciona una fecha $\ge$ 2022-07-14. \\
+Las pestañas Campeones u Objetos están vacías & Iniciaste en \textbf{Modo Pelado}. Pulsa \textbf{Sincronizar desde Riot API} en cada pestaña o ejecuta \texttt{make sync-campeones} y \texttt{make sync-objetos}. \\
+No puedo añadir un 7.\textdegree{} objeto o poner una baratija en los 6 espacios & Por reglamento de LoL cada jugador admite máximo \textbf{6 objetos regulares} más \textbf{1 baratija} en su selector independiente. \\
+Quiero reiniciar todo completamente desde cero & Ejecuta \texttt{make clean-all} seguido de \texttt{make instalar}. \\
+\bottomrule
+\caption{Guía rápida de solución de problemas.}
+\label{tab:faq}
+\end{longtable}
+
+\end{document}

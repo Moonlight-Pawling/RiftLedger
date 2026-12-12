@@ -1,0 +1,25 @@
+services:
+  mongodb:
+    image: mongo:8
+    container_name: mongo-rift-ledger
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-RootRiftLedger2026}
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        rm -f /etc/mongo-keyfile
+        echo "RiftLedgerReplicaSetKey2026SecureToken" > /etc/mongo-keyfile
+        chmod 400 /etc/mongo-keyfile
+        chown 999:999 /etc/mongo-keyfile
+        exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /etc/mongo-keyfile --bind_ip_all
+    volumes:
+      - mongo_rift_ledger_data:/data/db
+
+volumes:
+  mongo_rift_ledger_data:
+    name: mongo_rift_ledger_data

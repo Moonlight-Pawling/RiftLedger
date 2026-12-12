@@ -1,0 +1,693 @@
+% ============================================================================
+% RiftLedger — Documentación Técnica (Proyecto Final de Bases de Datos Avanzadas)
+% Compatible 100% con Overleaf (compilador recomendado: pdfLaTeX)
+% ============================================================================
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{geometry}
+\geometry{margin=2.4cm, headheight=15pt}
+\usepackage{lmodern}
+\usepackage[htt]{hyphenat}
+\emergencystretch=2.5em
+\renewcommand{\_}{\textunderscore\penalty100\hspace{0pt}}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows}
+
+% Paleta institucional sobria (azul UV / verde acento)
+\definecolor{uvblue}{HTML}{003865}
+\definecolor{uvgreen}{HTML}{1B7A43}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeborder}{HTML}{D0D7DE}
+\definecolor{muted}{HTML}{57606A}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=uvblue,
+    urlcolor=uvblue,
+    citecolor=uvblue,
+    pdftitle={RiftLedger — Documentación Técnica},
+    pdfauthor={Angelo Vera Pawling}
+}
+
+% Datos editables de portada
+\newcommand{\universidad}{Universidad Veracruzana}
+\newcommand{\regionuv}{Región Veracruz--Boca del Río}
+\newcommand{\facultad}{Facultad de Ingeniería Eléctrica y Electrónica (FIEE)}
+\newcommand{\carrera}{Ingeniería Informática (IINF)}
+\newcommand{\materia}{Bases de Datos Avanzadas (BDA)}
+\newcommand{\periodo}{2026--2}
+\newcommand{\alumno}{Angelo Vera Pawling}
+\newcommand{\matricula}{S21027320}
+\newcommand{\docente}{Y. Berumen D. (YBD)}
+
+% Encabezado y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\materia{} --- Proyecto Final}
+\fancyhead[R]{\small\color{muted}RiftLedger --- Documentación Técnica}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Etiqueta en español para listados de código y columnas limpias
+\renewcommand{\lstlistingname}{Código}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Estilo para código Python / JSON / Bash
+\lstdefinestyle{codigo}{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeborder},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {°}{{\textdegree}}1 {→}{{$\rightarrow$}}1
+}
+\lstset{style=codigo}
+
+% Helper seguro para incluir capturas (compila incluso antes de agregar las PNG)
+\newcommand{\capturaOpcional}[3]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{figuras/#1}{%
+            \includegraphics[width=0.92\textwidth]{figuras/#1}%
+        }{%
+            \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.2cm}
+                \color{muted}\textbf{[Espacio reservado para captura de pantalla]}\\[4pt]
+                Coloca el archivo \texttt{figuras/\detokenize{#1}} para mostrar esta evidencia automáticamente.
+                \vspace{1.2cm}}}%
+        }
+        \caption{#2}
+        \label{fig:#3}
+    \end{figure}
+}
+
+\begin{document}
+
+% ============================================================================
+% PORTADA
+% ============================================================================
+\begin{titlepage}
+    \centering
+    {\Large\bfseries\color{uvblue}\MakeUppercase{\universidad}\par}
+    \vspace{0.2cm}
+    {\large\color{uvblue}\regionuv\par}
+    \vspace{0.15cm}
+    {\normalsize\bfseries\facultad\par}
+    {\normalsize\carrera\par}
+
+    \vspace{1.0cm}
+    \textcolor{uvgreen}{\rule{\textwidth}{2pt}}
+    \vspace{0.9cm}
+
+    {\small\bfseries\color{muted}DOCUMENTACIÓN TÉCNICA --- PROYECTO FINAL\par}
+    \vspace{0.2cm}
+    {\Large\bfseries\materia\par}
+
+    \vspace{1.0cm}
+    {\huge\bfseries\color{uvblue}RiftLedger\par}
+    \vspace{0.25cm}
+    {\Large\bfseries Gestor de Torneos y Analítica de LoL Esports\par}
+    \vspace{0.35cm}
+    {\large\itshape Diseño, Implementación, Seguridad RBAC y Analítica Avanzada\\sobre MongoDB 8 (Replica Set) y Python/Streamlit\par}
+
+    \vspace{0.9cm}
+    \textcolor{uvgreen}{\rule{0.6\textwidth}{1pt}}
+    \vspace{1.1cm}
+
+    \begin{tabular}{rl}
+        \textbf{Estudiante:} & \alumno \\
+        \textbf{Matrícula:}  & \matricula \\
+        \textbf{Programa:}   & \carrera \\
+        \textbf{Docente:}    & \docente \\
+        \textbf{Periodo:}    & \periodo \\
+    \end{tabular}
+
+    \vfill
+    {\small\color{muted}Nota: El Manual de Usuario detallado se entrega como documento independiente (\texttt{RiftLedger\_Manual\_de\_Usuario.pdf}).\par}
+    \vspace{0.4cm}
+    {\normalsize Veracruz, Ver. --- \today\par}
+\end{titlepage}
+
+\tableofcontents
+\listoftables
+\listoffigures
+\newpage
+
+% ============================================================================
+% 1. INTRODUCCIÓN
+% ============================================================================
+\section{Introducción}
+
+\subsection{Contexto del problema}
+El ecosistema competitivo profesional de \textit{League of Legends} (LoL Esports) presenta una complejidad estructural elevada que difícilmente encaja en un esquema tabular rígido sin recurrir a decenas de tablas intermedias. En la temporada competitiva 2026 conviven:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{6 ligas principales (Tier 1)} --- LCK, LPL, LEC, LCS, CBLOL y LCP --- y \textbf{10 ligas de desarrollo (Tier 2)} (además de soporte para \texttt{Tier 3}) con calendarios y formatos heterogéneos (\textit{Splits} o \textit{Estaciones}).
+    \item \textbf{Torneos con formatos polimórficos}: ligas locales con \textit{Single/Double Round Robin}, fases de grupos (como \textit{Grupo Legend} y \textit{Grupo Rise} en LCK), formato \textit{Swiss Stage}, playoffs de eliminación simple o doble eliminación y eventos internacionales (\textit{First Stand}, \textit{MSI} y \textit{Worlds}) que encadenan múltiples fases en un mismo documento.
+    \item \textbf{Reglas competitivas evolutivas y equipamiento}: cada torneo se disputa en un parche específico (\texttt{parche}); a partir del \textbf{14 de julio de 2022} (primer encuentro oficial en LDL: \textit{Ultra Prime Academy vs.\ Young Miracles}), cada serie puede activar el modo \textbf{Fearless Draft}, que impide repetir campeones seleccionados en mapas previos de la misma serie. Asimismo, en cada mapa cada jugador equipa hasta \textbf{6 objetos} más \textbf{1 baratija} de visión.
+    \item \textbf{Dinámica de plantillas y organizaciones}: traspasos de jugadores entre regiones (\textit{imports}), agentes libres (\textit{Free Agent}), cambios de nombre de franquicias y equipos disueltos que conservan su trazabilidad histórica.
+    \item \textbf{Catálogos vivos de Riot Games}: en cada parche oficial cambian tanto los \textbf{campeones} como los \textbf{objetos y baratijas}, expuestos públicamente por la API \textit{Riot Data Dragon}.
+\end{itemize}
+
+\subsection{Objetivos}
+\paragraph{Objetivo general.} Diseñar, implementar y validar una solución integral sobre una base de datos NoSQL documental avanzada (\textbf{MongoDB 8} en modo \textit{Replica Set}) conectada a una aplicación web interactiva en \textbf{Python/Streamlit}, aplicando validación estricta de esquemas, transacciones ACID, control de acceso basado en roles (RBAC) y consultas analíticas multi-colección.
+
+\paragraph{Objetivos específicos.}
+\begin{enumerate}[leftmargin=1.2cm]
+    \item Modelar las \textbf{seis entidades del dominio} (\texttt{regiones}, \texttt{equipos}, \texttt{jugadores}, \texttt{campeones}, \texttt{objetos} y \texttt{torneos}) combinando documentos embebidos y referenciados con validadores \texttt{\$jsonSchema} y \texttt{\$expr}.
+    \item Garantizar consistencia multi-documento mediante transacciones ACID sobre un Replica Set (\texttt{rs0}) contenerizado en Docker.
+    \item Implementar autenticación y autorización nativa en MongoDB mediante RBAC (\texttt{Administrador}, \texttt{Organizador} y \texttt{Analista}), adaptando la interfaz web para ocultar controles de escritura a usuarios de solo lectura.
+    \item Sincronizar dinámicamente en vivo los catálogos de \textbf{campeones} y \textbf{objetos/baratijas} desde Riot Data Dragon detectando el parche vigente (\texttt{parche\_actual}).
+    \item Construir una suite de \textbf{10 pipelines} del \textit{Aggregation Framework} cubriendo las 6 colecciones, evaluados con \texttt{explain(executionStats)} y visualizados con gráficas interactivas en Streamlit.
+\end{enumerate}
+
+\subsection{Alcance y evolución}
+El proyecto evolucionó en cuatro etapas progresivas: (1) infraestructura Docker con MongoDB 8 Replica Set \texttt{rs0}, validadores \texttt{\$jsonSchema} e índices estratégicos; (2) modelado de las seis colecciones, servicios CRUD transaccionales, motor visual HTML/CSS de brackets/builds en español y sincronización viva de campeones y objetos con Data Dragon; (3) separación limpia del dataset verificado 2026 (\texttt{data/seed\_2026.json}) respecto a su cargador (\texttt{scripts/cargar\_seed\_2026.py}) junto con 10 pipelines analíticos; y (4) automatización reproducible en dos fases con \texttt{Makefile} y documentación técnica/manual en \LaTeX.
+
+% ============================================================================
+% 2. REQUISITOS
+% ============================================================================
+\section{Requisitos del Sistema}
+
+\subsection{Requisitos Funcionales (RF)}
+\begin{longtable}{L{1.6cm}L{13.4cm}}
+\toprule
+\textbf{ID} & \textbf{Descripción del Requisito Funcional} \\
+\midrule
+\endhead
+\textbf{RF-01} & Permitir iniciar sesión autenticándose directamente contra MongoDB (\texttt{authSource=rift\_ledger\_db}) y adaptar la interfaz al perfil RBAC (ocultando botones de creación, edición, borrado y sincronización al perfil \texttt{Analista}). \\
+\textbf{RF-02} & Gestionar el CRUD completo de \textbf{Regiones} clasificadas en \texttt{Tier 1}, \texttt{Tier 2} y \texttt{Tier 3}, propagando cambios de acrónimo a torneos locales y bloqueando borrados con dependencias. \\
+\textbf{RF-03} & Gestionar el CRUD completo de \textbf{Equipos}, su estado (\texttt{Activo}, \texttt{Disuelto}, \texttt{Cambio de nombre} con nuevo nombre obligatorio), propagación en cascada de nombre/acrónimo a jugadores y series, y gestión transaccional del \textit{roster} titular de 5 posiciones. \\
+\textbf{RF-04} & Gestionar el CRUD completo de \textbf{Jugadores} (nombre real, alias único, rol, país de nacimiento, país de residencia, fecha de nacimiento y estado), manteniendo consistencia atómica con \texttt{equipos.roster}. \\
+\textbf{RF-05} & Consultar el catálogo de \textbf{Campeones} (tarjetas visuales con miniaturas CDN o tabla, búsqueda y filtros por clase/subclase) sincronizado dinámicamente desde Riot Data Dragon (\texttt{parche\_actual}). \\
+\textbf{RF-06} & Consultar el catálogo de \textbf{Objetos y Baratijas} (tarjetas o tabla con icono, costo en oro, categoría táctica y descripción limpia) sincronizado en vivo desde \texttt{item.json} de Riot Data Dragon, diferenciando objetos regulares de baratijas. \\
+\textbf{RF-07} & Gestionar \textbf{Torneos} polimórficos (locales con fase regular/playoffs/qualifier vinculados mediante \texttt{torneo\_base\_id}, o internacionales), registrando \texttt{parche}, sede y \textit{prize pool}. \\
+\textbf{RF-08} & Configurar fases (\textit{Liga Round Robin}, \textit{Fase de Grupos}, \textit{Swiss Stage}, \textit{Play-In}, \textit{Playoffs}), registrar series con \texttt{fecha}, formato (\texttt{Bo1}/\texttt{Bo3}/\texttt{Bo5}) e interruptor \texttt{fearless\_draft} habilitado únicamente para fechas $\ge$ 14/07/2022. \\
+\textbf{RF-09} & Registrar drafts 5v5 por mapa incluyendo hasta \textbf{6 objetos regulares} y \textbf{1 baratija} por jugador, y renderizar brackets y builds gráficamente en español. \\
+\textbf{RF-10} & Registrar posiciones finales y reparto de premios validando unicidad de campeón (1.\textdegree{} lugar) y tope del \textit{prize pool}. \\
+\textbf{RF-11} & Ejecutar y visualizar \textbf{10 pipelines analíticos} avanzados en \textit{Analítica y Consultas} con filtros dinámicos, gráficas Altair e inspector en vivo de pipeline JSON y \texttt{explain()}. \\
+\textbf{RF-12} & Administrar cuentas nativas RBAC en \textit{Usuarios (RBAC)} para cuentas con privilegio \texttt{userAdmin}, y proveer despliegue automatizado en dos fases mediante \texttt{Makefile} (modo \textit{Pelado} vs.\ \texttt{data/seed\_2026.json}). \\
+\bottomrule
+\caption{Requisitos Funcionales del sistema.}
+\label{tab:rf}
+\end{longtable}
+
+\subsection{Requisitos No Funcionales (RNF)}
+\begin{longtable}{L{1.7cm}L{3.1cm}L{10.2cm}}
+\toprule
+\textbf{ID} & \textbf{Atributo} & \textbf{Especificación} \\
+\midrule
+\endhead
+\textbf{RNF-01} & Seguridad (RBAC) & Autenticación obligatoria SCRAM-SHA-256 por usuario/contraseña en MongoDB; nunca se incrustan credenciales administrativas en el cliente. Roles de mínimo privilegio (\texttt{read}, \texttt{readWrite}, \texttt{userAdmin}). \\
+\textbf{RNF-02} & Integridad ACID & Todas las escrituras multi-documento (asignación de rosters, cascadas de renombrado, borrados con validación referencial, sincronización de catálogos) se ejecutan en sesiones transaccionales sobre Replica Set \texttt{rs0}. \\
+\textbf{RNF-03} & Validación en BD & Reglas estructurales impuestas a nivel motor mediante \texttt{\$jsonSchema}, \texttt{oneOf} y \texttt{\$expr} con \texttt{validationLevel="strict"} y \texttt{validationAction="error"}. \\
+\textbf{RNF-04} & Rendimiento & 26 índices personalizados (únicos CI con \textit{collation} \texttt{locale: "en", strength: 2}, compuestos, multikey y \texttt{sparse}) y pipelines optimizados (agregación previa a \texttt{\$lookup}) verificables con \texttt{explain(executionStats)}. \\
+\textbf{RNF-05} & Usabilidad & Interfaz 100\% en español, navegación horizontal, patrón maestro--detalle, escape XSS en renderizado HTML y mensajes claros traducidos desde errores PyMongo. \\
+\textbf{RNF-06} & Portabilidad & Contenerización de MongoDB 8 vía Docker y entorno Python aislado en \texttt{.venv}, reproducibles desde cero mediante \texttt{make instalar}. \\
+\textbf{RNF-07} & Disponibilidad & Espera activa al iniciar el contenedor (\texttt{esperar\_mongodb}), timeouts HTTP acotados y degradación controlada si no hay acceso a la API de Riot. \\
+\textbf{RNF-08} & Escalabilidad & Modelo documental preparado para escalamiento horizontal nativo de MongoDB (\textit{Sharding} por \texttt{region\_id} o \texttt{fecha\_inicio}) y réplicas de lectura dedicadas (\textit{Read Preference secondaryPreferred}) para analítica pesada. \\
+\bottomrule
+\caption{Requisitos No Funcionales del sistema.}
+\label{tab:rnf}
+\end{longtable}
+
+% ============================================================================
+% 3. DISEÑO DEL SISTEMA
+% ============================================================================
+\section{Diseño del Sistema}
+
+\subsection{Selección y justificación técnica del motor (MongoDB 8)}
+Se seleccionó \textbf{MongoDB 8 en arquitectura monomotor especializada (Replica Set \texttt{rs0})} frente a PostgreSQL relacional, Neo4j o PySpark por cinco razones técnicas ligadas al dominio:
+
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Polimorfismo nativo de torneos:} Un torneo local de \textit{Fase regular} almacena metadatos de estación/split y modalidad de liga; unos \textit{Playoffs} locales referencian un \texttt{torneo\_base\_id}; y un torneo \textit{internacional} combina fases heterogéneas. En MongoDB esto convive en una sola colección \texttt{torneos} validada con \texttt{oneOf}, eliminando tablas dispersas con columnas nulas.
+    \item \textbf{Documentos jerárquicos con lectura localizada:} Al embeber \texttt{fases[] $\rightarrow$ series[] $\rightarrow$ partidas[] $\rightarrow$ draft\_a/draft\_b} (incluyendo hasta 6 \texttt{objetos[]} y 1 \texttt{baratija} por jugador) dentro de cada torneo, renderizar un bracket completo o el historial de builds de una serie exige \textbf{una sola lectura de documento}, evitando uniones costosas de 6--7 tablas en 3FN.
+    \item \textbf{Equilibrio embebido vs.\ referenciado con ACID:} Las entidades maestras reutilizadas (\texttt{regiones}, \texttt{equipos}, \texttt{jugadores}, \texttt{campeones}, \texttt{objetos}) se referencian por \texttt{ObjectId}, mientras que los snapshots visuales (acrónimo, nombre, miniatura) se denormalizan controladamente y se sincronizan mediante \textbf{transacciones ACID multi-documento} en Replica Set.
+    \item \textbf{Analítica avanzada en servidor:} El \textit{Aggregation Framework} resuelve cruces multi-colección (\texttt{\$lookup}), desanidado profundo (\texttt{\$unwind}), ramas paralelas (\texttt{\$facet}), funciones de ventana (\texttt{\$setWindowFields}) y operaciones de conjuntos (\texttt{\$reduce} + \texttt{\$setUnion}) sin transferir colecciones completas a Python.
+    \item \textbf{Escalabilidad nativa:} El diseño desacopla catálogos de lectura intensiva (\texttt{campeones}, \texttt{objetos}) de documentos de eventos (\texttt{torneos}), habilitando el crecimiento hacia réplicas de lectura dedicadas o \textit{sharding} por temporada/región sin rediseñar la capa de servicios.
+\end{enumerate}
+
+\subsection{Arquitectura del sistema}
+La arquitectura separa estrictamente presentación (\texttt{src/app.py}, \texttt{src/ui/*}, \texttt{src/bracket\_renderer.py}), lógica de dominio y analítica (\texttt{src/*\_service.py}, \texttt{src/ddragon\_sync.py}), acceso a datos (\texttt{src/db.py}, \texttt{src/common.py}) y persistencia contenerizada en Docker (Figura~\ref{fig:arquitectura}).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=4pt, draw=uvblue, thick, fill=codebg,
+                text width=4.3cm, align=center, minimum height=1.55cm, font=\footnotesize},
+    widebox/.style={rectangle, rounded corners=4pt, draw=uvblue, thick, fill=blue!5,
+                    text width=14.1cm, align=center, minimum height=1.1cm, font=\footnotesize},
+    extbox/.style={rectangle, rounded corners=4pt, draw=uvgreen, thick, fill=green!7,
+                   text width=4.6cm, align=center, minimum height=1.55cm, font=\footnotesize},
+    dbbox/.style={cylinder, shape border rotate=90, aspect=0.22, draw=uvblue, thick,
+                  fill=blue!10, text width=6.4cm, align=center, minimum height=1.85cm, font=\footnotesize},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, color=uvblue},
+    darrow/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, color=uvgreen, dashed}
+]
+    % Capa presentación
+    \node[widebox] (ui) {\textbf{Capa de Presentación --- Streamlit (\texttt{src/app.py} + 13 módulos en \texttt{src/ui/*})}\\[2pt]
+        8 vistas modulares (incl.\ \texttt{vista\_objetos.py}), Centro de Control, Brackets y Builds HTML/CSS, Analítica (Altair + \texttt{explain}) y RBAC};
+
+    % Capa servicios (fila centrada debajo de UI)
+    \node[box, below=0.9cm of ui] (srv2) {\textbf{Analítica y Visualización}\\[2pt]
+        \texttt{analitica\_service.py}\\(10 pipelines + \texttt{explain})\\\texttt{bracket\_renderer.py}};
+    \node[box, left=0.55cm of srv2] (srv1) {\textbf{Servicios CRUD ACID}\\[2pt]
+        \texttt{regiones\_service.py}\\\texttt{equipos\_service.py}\\\texttt{jugadores\_service.py}\\\texttt{torneos\_service.py}};
+    \node[box, right=0.55cm of srv2] (srv3) {\textbf{Catálogos y RBAC}\\[2pt]
+        \texttt{campeones\_service.py}\\\texttt{objetos\_service.py}\\\texttt{ddragon\_sync.py}\\\texttt{users\_service.py}};
+
+    % Capa conexión
+    \node[widebox, below=0.9cm of srv2, fill=codebg] (conn) {\textbf{Capa de Acceso y Control Transaccional (\texttt{src/db.py}, \texttt{src/common.py})}\\[2pt]
+        \texttt{MongoConnection} (credenciales RBAC por sesión) + \texttt{ejecutar\_en\_transaccion} + \texttt{traducir\_error\_mongo}};
+
+    % Base de datos y API externa
+    \node[dbbox, below=1.05cm of conn, xshift=-3.1cm] (mongo) {\textbf{Docker: MongoDB 8 (\texttt{mongo-rift-ledger})}\\[2pt]
+        Replica Set \texttt{rs0} (PRIMARY) + \texttt{keyFile}\\
+        6 colecciones (\texttt{\$jsonSchema} + 26 índices) + RBAC\\
+        Volumen \texttt{mongo\_rift\_ledger\_data}};
+    \node[extbox, below=1.25cm of conn, xshift=4.6cm] (riot) {\textbf{API Pública Riot Data Dragon}\\[2pt]
+        \texttt{versions.json} (\texttt{parche\_actual})\\
+        \texttt{champion.json} e \texttt{item.json} (\texttt{es\_MX})\\
+        Miniaturas PNG vía CDN oficial};
+
+    % Flechas limpias sin solapamiento
+    \draw[arrow] (ui.south -| srv1.north) -- (srv1.north);
+    \draw[arrow] (ui.south) -- (srv2.north);
+    \draw[arrow] (ui.south -| srv3.north) -- (srv3.north);
+    \draw[arrow] (srv1.south) -- (conn.north -| srv1.south);
+    \draw[arrow] (srv2.south) -- (conn.north);
+    \draw[arrow] (srv3.south) -- (conn.north -| srv3.south);
+    \draw[arrow] (conn.south -| mongo.north) -- node[left, font=\scriptsize]{\texttt{PyMongo 4}} (mongo.north);
+    \draw[darrow] (srv3.east) -- ++(0.65,0) |- node[right, pos=0.25, font=\scriptsize]{HTTPS} (riot.east);
+\end{tikzpicture}%
+}
+\caption{Arquitectura en capas de la solución RiftLedger.}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Modelo de datos documental (embebido vs.\ referenciado)}
+La Figura~\ref{fig:modelo_datos} sintetiza las seis colecciones de \texttt{rift\_ledger\_db}, distinguiendo las referencias por \texttt{ObjectId} (líneas continuas) y los snapshots embebidos en \texttt{torneos} (líneas verdes discontinuas).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    col/.style={rectangle, rounded corners=3pt, draw=uvblue, thick, fill=codebg,
+                text width=4.3cm, align=left, font=\scriptsize, inner sep=6pt},
+    rel/.style={-{Stealth[length=2.2mm]}, thick, color=uvblue},
+    emb/.style={-{Stealth[length=2.2mm]}, thick, color=uvgreen, dashed}
+]
+    % Fila superior: entidades organizacionales
+    \node[col] (reg) {\textbf{\color{uvblue}regiones}\\\vspace{1pt}\rule{\linewidth}{0.4pt}\\[2pt]
+        \texttt{\_id}: ObjectId\\
+        \texttt{nombre}, \texttt{acronimo} (UK CI)\\
+        \texttt{categoria}: Tier 1 | 2 | 3\\
+        \texttt{sede}, \texttt{organizador}: string};
+
+    \node[col, right=1.35cm of reg] (eq) {\textbf{\color{uvblue}equipos}\\\vspace{1pt}\rule{\linewidth}{0.4pt}\\[2pt]
+        \texttt{\_id}: ObjectId\\
+        \texttt{nombre}, \texttt{acronimo} (UK CI)\\
+        \texttt{region\_id}: ObjectId (FK)\\
+        \texttt{sede}, \texttt{fundado\_en}, \texttt{ubicacion}\\
+        \texttt{estado}, \texttt{nuevo\_nombre}?\\
+        \textit{Embebido:} \texttt{roster\{5 roles: ObjectId?\}}};
+
+    \node[col, right=1.35cm of eq] (jug) {\textbf{\color{uvblue}jugadores}\\\vspace{1pt}\rule{\linewidth}{0.4pt}\\[2pt]
+        \texttt{\_id}: ObjectId\\
+        \texttt{alias} (UK CI), \texttt{nombre}, \texttt{rol}\\
+        \texttt{pais\_nacimiento}, \texttt{pais\_residencia}\\
+        \texttt{region\_id}: ObjectId (FK)\\
+        \texttt{equipo\_actual\_id}: ObjectId?\\
+        \texttt{estado}: Free Agent | equipo};
+
+    % Fila inferior: catálogos Riot + torneos polimórfico
+    \node[col, below=1.65cm of reg, text width=4.3cm] (ch) {\textbf{\color{uvblue}campeones (Data Dragon)}\\\vspace{1pt}\rule{\linewidth}{0.4pt}\\[2pt]
+        \texttt{\_id}: ObjectId, \texttt{id\_riot} (UK)\\
+        \texttt{nombre} (UK CI), \texttt{titulo}\\
+        \texttt{clase}, \texttt{subclase}\\
+        \texttt{descripcion}, \texttt{miniatura\_url}\\
+        \texttt{version\_ddragon}};
+
+    \node[col, below=0.75cm of ch, text width=4.3cm] (obj) {\textbf{\color{uvblue}objetos (Data Dragon)}\\\vspace{1pt}\rule{\linewidth}{0.4pt}\\[2pt]
+        \texttt{\_id}: ObjectId, \texttt{id\_riot} (UK)\\
+        \texttt{nombre} (UK CI), \texttt{categoria}\\
+        \texttt{es\_baratija}: bool, \texttt{costo\_oro}: int\\
+        \texttt{descripcion}, \texttt{tags[]}\\
+        \texttt{miniatura\_url}, \texttt{version\_ddragon}};
+
+    \node[col, below=1.95cm of eq, xshift=2.2cm, text width=7.5cm] (tor) {\textbf{\color{uvblue}torneos (Polimórfico: \texttt{oneOf} + \texttt{\$expr})}\\\vspace{1pt}\rule{\linewidth}{0.4pt}\\[2pt]
+        \texttt{\_id}, \texttt{nombre} (UK CI), \texttt{alcance} (\texttt{local} | \texttt{internacional})\\
+        \texttt{parche}, \texttt{prize\_pool\_usd}, \texttt{sede}, \texttt{fecha\_inicio}, \texttt{fecha\_fin}\\
+        \texttt{region\_id} (FK?), \texttt{torneo\_base\_id} (Auto-FK Playoffs), \texttt{equipos\_ids[]}\\
+        \textit{Embebido:} \texttt{detalles\_locales\{\}}, \texttt{participantes[]}\\
+        \textit{Embebido:} \texttt{fases[] $\rightarrow$ series[] (fecha, fearless\_draft)}\\
+        \hspace*{1.1cm}\texttt{$\rightarrow$ partidas[] $\rightarrow$ draft\_a[5], draft\_b[5]}\\
+        \hspace*{1.1cm}\texttt{(campeon\_id, objetos[0..6], baratija?)}};
+
+    % Relaciones limpias
+    \draw[rel] (eq.west) -- node[above, font=\tiny]{N:1} (reg.east);
+    \draw[rel] (jug.west) -- node[above, font=\tiny]{0..5:1} (eq.east);
+    \draw[rel] (jug.north) -- ++(0,0.48) -| node[above, pos=0.25, font=\tiny]{\texttt{region\_id}} (reg.north);
+    \draw[rel] (tor.north) ++(-2.1,0) |- ([yshift=-0.55cm]reg.south) -- (reg.south) node[pos=0.5, right, font=\tiny]{\texttt{region\_id}};
+    \draw[rel] (tor.north) ++(-0.5,0) -- node[right, font=\tiny]{\texttt{equipos\_ids / participantes}} (eq.south);
+    \draw[emb] (tor.west) ++(0,0.45) -- ++(-0.6,0) |- node[above, pos=0.75, font=\tiny]{\texttt{campeon\_id}} (ch.east);
+    \draw[emb] (tor.west) ++(0,-0.45) -- ++(-0.6,0) |- node[below, pos=0.75, font=\tiny]{\texttt{objetos[] / baratija}} (obj.east);
+    \draw[rel] (tor.east) .. controls +(0.95,0.6) and +(0.95,-0.6) .. node[right, font=\tiny, align=left]{Auto-FK\\\texttt{torneo\_base\_id}} (tor.south east);
+\end{tikzpicture}%
+}
+\caption{Modelo de datos documental de las 6 colecciones en \texttt{rift\_ledger\_db}.}
+\label{fig:modelo_datos}
+\end{figure}
+
+\subsection{Reglas de almacenamiento, índices y seguridad}
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Validación estricta en servidor:} Las 6 colecciones se crean con \texttt{validationLevel: "strict"} y \texttt{validationAction: "error"} en \texttt{scripts/init\_db.py}. Destacan \texttt{oneOf} en \texttt{equipos} (obliga a definir \texttt{nuevo\_nombre} cuando \texttt{estado == "Cambio de nombre"}), \texttt{oneOf} de 3 ramas en \texttt{torneos} (distinguiendo internacionales, locales de fase regular/qualifier y playoffs con \texttt{torneo\_base\_id}), el esquema \texttt{BUILD\_OBJETO\_SCHEMA} con \texttt{maxItems: 6} para \texttt{objetos} más espacio opcional \texttt{baratija}, y \texttt{\$expr} en \texttt{torneos} para exigir \texttt{fecha\_fin >= fecha\_inicio}.
+    \item \textbf{Estrategia de indexación:} Se definen \textbf{26 índices personalizados} (más los 6 \texttt{\_id\_}) para unicidad insensible a mayúsculas (\texttt{collation: \{locale: "en", strength: 2\}}), llaves foráneas, arreglos multikey, índices \texttt{sparse} y filtros compuestos (Tabla~\ref{tab:indices}).
+    \item \textbf{Seguridad RBAC y Replica Set:} MongoDB corre autenticado con \texttt{-{}-keyFile /etc/mongo-keyfile -{}-replSet rs0}. La aplicación se conecta con las credenciales del usuario autenticado en \texttt{rift\_ledger\_db}, delegando los privilegios (\texttt{read}, \texttt{readWrite}, \texttt{userAdmin}) directamente al motor.
+\end{itemize}
+
+{\small
+\begin{longtable}{L{2.1cm}L{4.8cm}L{4.7cm}L{3.2cm}}
+\toprule
+\textbf{Colección} & \textbf{Nombre del índice} & \textbf{Claves} & \textbf{Propiedades} \\
+\midrule
+\endhead
+\texttt{regiones}  & \texttt{idx\_region\_nombre\_ci} & \texttt{\{nombre: 1\}} & Único, Collation CI \\
+\texttt{regiones}  & \texttt{idx\_region\_acronimo\_ci} & \texttt{\{acronimo: 1\}} & Único, Collation CI \\
+\texttt{regiones}  & \texttt{idx\_region\_categoria} & \texttt{\{categoria: 1\}} & Simple \\
+\midrule
+\texttt{equipos}   & \texttt{idx\_equipo\_nombre\_ci} & \texttt{\{nombre: 1\}} & Único, Collation CI \\
+\texttt{equipos}   & \texttt{idx\_equipo\_acronimo\_ci} & \texttt{\{acronimo: 1\}} & Único, Collation CI \\
+\texttt{equipos}   & \texttt{idx\_equipo\_region\_id} & \texttt{\{region\_id: 1\}} & Simple (FK) \\
+\texttt{equipos}   & \texttt{idx\_equipo\_estado} & \texttt{\{estado: 1\}} & Simple \\
+\midrule
+\texttt{jugadores} & \texttt{idx\_jugador\_alias\_ci} & \texttt{\{alias: 1\}} & Único, Collation CI \\
+\texttt{jugadores} & \texttt{idx\_jugador\_region\_id} & \texttt{\{region\_id: 1\}} & Simple (FK) \\
+\texttt{jugadores} & \texttt{idx\_jugador\_rol} & \texttt{\{rol: 1\}} & Simple \\
+\texttt{jugadores} & \texttt{idx\_jugador\_equipo\_actual} & \texttt{\{equipo\_actual\_id: 1\}} & Simple (FK) \\
+\texttt{jugadores} & \texttt{idx\_jugador\_pais\_nacimiento} & \texttt{\{pais\_nacimiento: 1\}} & Simple \\
+\midrule
+\texttt{campeones} & \texttt{idx\_campeon\_nombre\_ci} & \texttt{\{nombre: 1\}} & Único, Collation CI \\
+\texttt{campeones} & \texttt{idx\_campeon\_id\_riot} & \texttt{\{id\_riot: 1\}} & Único exacto \\
+\texttt{campeones} & \texttt{idx\_campeon\_clase\_subclase} & \texttt{\{clase: 1, subclase: 1\}} & Compuesto \\
+\midrule
+\texttt{objetos}   & \texttt{idx\_objeto\_nombre\_ci} & \texttt{\{nombre: 1\}} & Único, Collation CI \\
+\texttt{objetos}   & \texttt{idx\_objeto\_id\_riot} & \texttt{\{id\_riot: 1\}} & Único exacto \\
+\texttt{objetos}   & \texttt{idx\_objeto\_categoria\_baratija} & \texttt{\{categoria: 1, es\_baratija: 1\}} & Compuesto \\
+\texttt{objetos}   & \texttt{idx\_objeto\_costo\_oro} & \texttt{\{costo\_oro: 1\}} & Simple \\
+\midrule
+\texttt{torneos}   & \texttt{idx\_nombre\_unico\_ci} & \texttt{\{nombre: 1\}} & Único, Collation CI \\
+\texttt{torneos}   & \texttt{idx\_torneo\_base\_id} & \texttt{\{torneo\_base\_id: 1\}} & Sparse (Auto-FK) \\
+\texttt{torneos}   & \texttt{idx\_torneo\_region\_id} & \texttt{\{region\_id: 1\}} & Sparse (FK) \\
+\texttt{torneos}   & \texttt{idx\_torneo\_participante\_equipo} & \texttt{\{participantes.equipo\_id: 1\}} & Multikey \\
+\texttt{torneos}   & \texttt{idx\_torneo\_alcance\_fecha} & \texttt{\{alcance: 1, fecha\_inicio: -1\}} & Compuesto \\
+\texttt{torneos}   & \texttt{idx\_torneo\_local\_fase} & \texttt{\{alcance: 1, detalles\_locales.fase: 1, liga: 1\}} & Compuesto \\
+\texttt{torneos}   & \texttt{idx\_torneo\_parche} & \texttt{\{parche: 1\}} & Simple \\
+\bottomrule
+\caption{Catálogo completo de los 26 índices personalizados definidos en MongoDB.}
+\label{tab:indices}
+\end{longtable}
+}
+
+\subsection{Diccionario de Datos}
+{\small
+\begin{longtable}{L{2.0cm}L{3.7cm}L{2.6cm}L{6.5cm}}
+\toprule
+\textbf{Colección} & \textbf{Campo} & \textbf{Tipo BSON} & \textbf{Descripción y restricciones} \\
+\midrule
+\endhead
+\texttt{regiones} & \texttt{\_id} & \texttt{ObjectId} & Identificador único de la región. \\
+\texttt{regiones} & \texttt{nombre}, \texttt{acronimo} & \texttt{string} & Nombre oficial y siglas únicas CI (p.\ ej.\ \texttt{LCK}, \texttt{LPL}). \\
+\texttt{regiones} & \texttt{categoria} & \texttt{string} & Enumeración: \texttt{Tier 1}, \texttt{Tier 2} o \texttt{Tier 3}. \\
+\texttt{regiones} & \texttt{sede}, \texttt{organizador} & \texttt{string} & Ciudad/sede principal y entidad organizadora oficial. \\
+\midrule
+\texttt{equipos} & \texttt{\_id} & \texttt{ObjectId} & Identificador único del equipo. \\
+\texttt{equipos} & \texttt{nombre}, \texttt{acronimo} & \texttt{string} & Nombre y etiqueta única CI (ej.\ \texttt{Bilibili Gaming}, \texttt{BLG}). \\
+\texttt{equipos} & \texttt{region\_id} & \texttt{ObjectId} & Referencia obligatoria a \texttt{regiones.\_id}. \\
+\texttt{equipos} & \texttt{sede}, \texttt{ubicacion} & \texttt{string} & Ciudad sede y país de operación del club. \\
+\texttt{equipos} & \texttt{fundado\_en}, \texttt{esponsores} & \texttt{date}, \texttt{array} & Fecha UTC de fundación y lista no vacía de patrocinadores. \\
+\texttt{equipos} & \texttt{estado}, \texttt{nuevo\_nombre} & \texttt{string}, \texttt{string | null} & \texttt{Activo}, \texttt{Disuelto} o \texttt{Cambio de nombre} (con \texttt{nuevo\_nombre} exigido vía \texttt{oneOf}). \\
+\texttt{equipos} & \texttt{roster} & \texttt{object} & Mapa estricto de 5 roles (\texttt{Top Laner}\dots\texttt{Support}) con valores \texttt{ObjectId | null} (\texttt{additionalProperties: false}). \\
+\midrule
+\texttt{jugadores} & \texttt{\_id} & \texttt{ObjectId} & Identificador único del jugador. \\
+\texttt{jugadores} & \texttt{nombre}, \texttt{alias} & \texttt{string} & Nombre real y \textit{nickname} único CI (ej.\ \texttt{Faker}, \texttt{Chovy}). \\
+\texttt{jugadores} & \texttt{rol} & \texttt{string} & Enumeración de los 5 roles oficiales. \\
+\texttt{jugadores} & \texttt{pais\_nacimiento}, \texttt{pais\_residencia} & \texttt{string} & País de origen (cálculo de \textit{imports}) y país de residencia competitiva. \\
+\texttt{jugadores} & \texttt{region\_id}, \texttt{fecha\_nacimiento} & \texttt{ObjectId}, \texttt{date} & Liga de registro y fecha UTC para cálculo de edad con \texttt{\$dateDiff}. \\
+\texttt{jugadores} & \texttt{equipo\_actual\_id}, \texttt{estado} & \texttt{ObjectId | null}, \texttt{string} & Referencia al equipo actual (\texttt{null} si es libre) y nombre del club o \texttt{"Free Agent"}. \\
+\midrule
+\texttt{campeones} & \texttt{\_id}, \texttt{id\_riot} & \texttt{ObjectId}, \texttt{string} & Clave interna y clave Riot Data Dragon (\texttt{MonkeyKing}, \texttt{Leblanc}). \\
+\texttt{campeones} & \texttt{nombre}, \texttt{titulo} & \texttt{string} & Nombre y epíteto oficial en español (\texttt{es\_MX}). \\
+\texttt{campeones} & \texttt{clase}, \texttt{subclase} & \texttt{string} & Taxonomía oficial Riot (7 clases y 13 subclases). \\
+\texttt{campeones} & \texttt{descripcion}, \texttt{miniatura\_url}, \texttt{version\_ddragon} & \texttt{string} & Resumen biográfico (\textit{lore}), URL PNG del CDN y parche sincronizado. \\
+\midrule
+\texttt{objetos} & \texttt{\_id}, \texttt{id\_riot} & \texttt{ObjectId}, \texttt{string} & Clave interna e identificador numérico Riot (\texttt{"3047"}, \texttt{"3364"}). \\
+\texttt{objetos} & \texttt{nombre}, \texttt{categoria} & \texttt{string} & Nombre único CI (\texttt{es\_MX}) y categoría cerrada (7 categorías). \\
+\texttt{objetos} & \texttt{es\_baratija}, \texttt{costo\_oro} & \texttt{bool}, \texttt{int} & Distingue baratijas (\texttt{true}) de objetos regulares (\texttt{false}) y costo total ($\ge 0$). \\
+\texttt{objetos} & \texttt{descripcion}, \texttt{tags[]}, \texttt{miniatura\_url}, \texttt{version\_ddragon} & \texttt{string}, \texttt{array} & Descripción limpia sin HTML, etiquetas Riot, icono PNG CDN y parche vigente. \\
+\midrule
+\texttt{torneos} & \texttt{\_id}, \texttt{nombre}, \texttt{alcance} & \texttt{ObjectId}, \texttt{string} & Clave, nombre único CI y tipo polimórfico (\texttt{local} o \texttt{internacional}). \\
+\texttt{torneos} & \texttt{parche}, \texttt{sede}, \texttt{formato\_torneo} & \texttt{string} & Versión competitiva (\texttt{26.02}--\texttt{26.20}), sede física y plantilla aplicada. \\
+\texttt{torneos} & \texttt{fecha\_inicio}, \texttt{fecha\_fin}, \texttt{prize\_pool\_usd} & \texttt{date}, \texttt{double} & Fechas UTC (validadas con \texttt{\$expr}: \texttt{fecha\_fin >= fecha\_inicio}) y bolsa en USD ($\ge 0$). \\
+\texttt{torneos} & \texttt{liga}, \texttt{region\_id}, \texttt{detalles\_locales}, \texttt{torneo\_base\_id} & \texttt{string}, \texttt{ObjectId}, \texttt{object} & Campos locales controlados por \texttt{oneOf} (\texttt{estacion} XOR \texttt{split}; \texttt{torneo\_base\_id} obligatorio en \texttt{Playoffs}). \\
+\texttt{torneos} & \texttt{equipos\_ids[]}, \texttt{participantes[]} & \texttt{array} & Equipos inscritos y posiciones finales con premios USD validados. \\
+\texttt{torneos} & \texttt{fases[]} & \texttt{array} & Fases ordenadas (\texttt{orden}, \texttt{nombre}, \texttt{tipo}, \texttt{equipos\_ids[]}, \texttt{cupos\_playoffs}, \texttt{modalidad\_liga}, \texttt{series[]}). \\
+\texttt{torneos} & \texttt{fases[].series[]} & \texttt{array} & Enfrentamientos (\texttt{ronda}, \texttt{formato}, \texttt{fecha}, \texttt{fearless\_draft}, marcadores, \texttt{ganador\_id}, \texttt{partidas[]}). \\
+\texttt{torneos} & \texttt{series[].partidas[]} & \texttt{array} & Mapas con \texttt{numero\_mapa}, \texttt{ganador\_id}, \texttt{draft\_a[5]} y \texttt{draft\_b[5]} (campeón, \texttt{objetos[0..6]} y \texttt{baratija?}). \\
+\bottomrule
+\caption{Diccionario de datos completo de las 6 colecciones en \texttt{rift\_ledger\_db}.}
+\label{tab:diccionario}
+\end{longtable}
+}
+
+% ============================================================================
+% 4. IMPLEMENTACIÓN
+% ============================================================================
+\section{Implementación}
+
+\subsection{Stack tecnológico y librerías}
+La solución se desarrolló en \textbf{Python 3.13} dentro de un entorno virtual aislado (\texttt{.venv}) y \textbf{MongoDB 8} en contenedor Docker:
+\begin{itemize}[leftmargin=1.2cm]
+    \item \texttt{pymongo>=4.10.0} (4.20.2): driver oficial para conexiones seguras SCRAM-SHA-256, sesiones ACID, validación \texttt{\$jsonSchema}, pipelines de agregación y comandos administrativos (\texttt{explain}, \texttt{createUser}, \texttt{usersInfo}, \texttt{replSetInitiate}).
+    \item \texttt{streamlit>=1.50.0} (1.68.0) y \texttt{altair>=5.0.0} (6.4.0): aplicación web multipantalla con navegación horizontal (\texttt{st.segmented\_control}), diálogos modales (\texttt{@st.dialog}), tablas con miniaturas CDN y gráficas Vega-Lite en tema oscuro \textit{Hextech}.
+    \item \texttt{pandas>=2.2.0} (3.1.2) y \texttt{python-dotenv>=1.0.1} (1.2.4): formateo tabular en UI/CLI y carga de variables de entorno.
+    \item \texttt{urllib.request} (biblioteca estándar de Python): consumo HTTP sin dependencias externas contra la API pública Riot Data Dragon.
+\end{itemize}
+
+\subsection{Despliegue de MongoDB 8 con Replica Set (\texttt{docker-compose.yaml})}
+Para habilitar transacciones ACID multi-documento junto con autenticación RBAC, \texttt{docker-compose.yaml} configura un Replica Set de un nodo (\texttt{rs0}) con archivo \texttt{keyFile} protegido (\texttt{chmod 400}, propietario \texttt{999:999}) y volumen persistente:
+
+\begin{lstlisting}[language=bash, caption={Configuración de MongoDB 8 con Replica Set y keyFile en \texttt{docker-compose.yaml}.}]
+services:
+  mongodb:
+    image: mongo:8
+    container_name: mongo-rift-ledger
+    ports: ["27017:27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-RootRiftLedger2026}
+    entrypoint: ["/bin/bash", "-c",
+      "rm -f /etc/mongo-keyfile && echo 'RiftLedgerReplicaSetKey2026SecureToken' > /etc/mongo-keyfile && chmod 400 /etc/mongo-keyfile && chown 999:999 /etc/mongo-keyfile && exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /etc/mongo-keyfile --bind_ip_all"]
+    volumes:
+      - mongo_rift_ledger_data:/data/db
+\end{lstlisting}
+
+\subsection{Inicialización de esquemas, índices, Replica Set y RBAC}
+El script idempotente \texttt{scripts/init\_db.py} ejecuta los comandos NoSQL equivalentes de creación de Replica Set, validación estricta en servidor, indexación y alta del administrador inicial:
+
+\begin{lstlisting}[language=Python, caption={Comandos NoSQL clave de inicialización en \texttt{scripts/init\_db.py}.}]
+# 1) Inicio del Replica Set rs0 (requerido para transacciones ACID)
+client.admin.command("replSetInitiate", {
+    "_id": "rs0", "members": [{"_id": 0, "host": "localhost:27017"}]
+})
+# 2) Colección con validador estricto $jsonSchema (ejemplo: objetos)
+db.create_collection("objetos", validator=OBJETOS_VALIDATOR,
+                     validationLevel="strict", validationAction="error")
+# 3) Índice único insensible a mayúsculas y compuesto táctico
+db.objetos.create_index([("nombre", 1)], unique=True,
+                        collation={"locale": "en", "strength": 2},
+                        name="idx_objeto_nombre_ci")
+db.objetos.create_index([("categoria", 1), ("es_baratija", 1)],
+                        name="idx_objeto_categoria_baratija")
+# 4) Creación nativa de usuario RBAC sobre rift_ledger_db
+db.command("createUser", username, pwd=password,
+           roles=[{"role": "readWrite", "db": db.name},
+                  {"role": "userAdmin", "db": db.name}])
+\end{lstlisting}
+
+\subsection{Conexión segura, transacciones ACID y control de interfaz RBAC}
+El gestor de contexto \texttt{MongoConnection} (\texttt{src/db.py}) construye la URI autenticada escapando credenciales con \texttt{quote\_plus}, conecta con \texttt{authSource=rift\_ledger\_db}, verifica el handshake mediante \texttt{ping} y cierra el cliente incluso ante fallos. En \texttt{src/common.py}, \texttt{ejecutar\_en\_transaccion} garantiza atomicidad multi-documento y \texttt{traducir\_error\_mongo} convierte los códigos PyMongo (\texttt{11000}, \texttt{13}, \texttt{121}) en mensajes claros en español:
+
+\begin{lstlisting}[language=Python, caption={Wrapper transaccional ACID en \texttt{src/common.py}.}]
+def ejecutar_en_transaccion(client, funcion):
+    if soporta_transacciones(client):
+        with client.start_session() as session:
+            with session.start_transaction():
+                return funcion(session)
+    return funcion(None)
+\end{lstlisting}
+
+Adicionalmente, \texttt{puede\_escribir\_datos(db)} (\texttt{src/users\_service.py}) inspecciona los roles autenticados del usuario (\texttt{connectionStatus}) y pasa el indicador \texttt{puede\_escribir} a todas las vistas de \texttt{src/ui/}: cuando un usuario con perfil \textbf{Analista} (\texttt{read}) inicia sesión, la interfaz oculta los botones de creación, edición, borrado y sincronización, mientras MongoDB mantiene la defensa en profundidad rechazando cualquier escritura no autorizada con código \texttt{13}.
+
+\subsection{Sincronización dinámica con Riot Data Dragon (\texttt{campeones} y \texttt{objetos})}
+El módulo \texttt{src/ddragon\_sync.py} consulta \texttt{versions.json} para determinar \texttt{parche\_actual} y descarga en vivo tanto \texttt{champion.json} como \texttt{item.json} en \texttt{es\_MX}. Para \texttt{objetos}, filtra exclusivamente objetos comprables del mapa Grieta del Invocador (\texttt{maps["11"] == True}), deduplica variantes internas por nombre y clasifica cada entrada en 7 categorías cerradas distinguiendo mediante \texttt{es\_baratija} las 3 baratijas oficiales (\texttt{3340}, \texttt{3363}, \texttt{3364}). Las funciones transaccionales \texttt{sincronizar\_campeones\_desde\_api} y \texttt{sincronizar\_objetos\_desde\_api} actualizan o insertan cada registro sin romper referencias existentes en partidas.
+
+\subsection{Dataset desacoplado (\texttt{data/seed\_2026.json}) y automatización (\texttt{Makefile})}
+Los datos oficiales verificados de la temporada 2026 se almacenan de forma declarativa en \texttt{data/seed\_2026.json} (16 regiones, 73 equipos, 306 jugadores, 300 asignaciones de roster, 40 torneos con brackets corregidos y pools de campeones/builds por rol), y son cargados por \texttt{scripts/cargar\_seed\_2026.py}, que simultáneamente sincroniza \texttt{campeones} y \texttt{objetos} desde Riot API y genera builds realistas de 5--6 objetos más 1 baratija por jugador en cada mapa. El \texttt{Makefile} orquesta el ciclo completo en dos fases:
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Fase 1 (\texttt{make bootstrap}):} \texttt{db-up} + \texttt{setup} (\texttt{.venv}) + \texttt{init-db} (Replica Set, 6 colecciones, 26 índices y administrador RBAC).
+    \item \textbf{Fase 2 (\texttt{make instalar}):} permite elegir entre \textbf{Modo Pelado} (\texttt{make pelado}, 0 registros) o \textbf{Temporada Oficial 2026} (\texttt{make seed-2026}), además de sincronizaciones individuales (\texttt{make sync-campeones}, \texttt{make sync-objetos}) y reinicio total (\texttt{make clean-all}).
+\end{enumerate}
+
+\subsection{Consultas complejas (Aggregation Framework y optimización)}
+El módulo \texttt{src/analitica\_service.py} implementa \textbf{10 pipelines nativos} que cubren las 6 colecciones. Destacan el pipeline \#9 (\texttt{impacto\_fearless\_draft}, usando \texttt{\$reduce} + \texttt{\$setUnion}) y el pipeline \#10 (\texttt{meta\_objetos\_y\_builds}), optimizado aplicando \texttt{\$group} por \texttt{objeto\_id} \textbf{antes} de ejecutar el \texttt{\$lookup} sobre \texttt{objetos}:
+
+\begin{lstlisting}[language=Python, caption={Extracto optimizado del pipeline \#10 (\texttt{meta\_objetos\_y\_builds}): \texttt{\$group} previo a \texttt{\$lookup}.}]
+{"$unwind": "$picks"},
+{"$unwind": "$picks.equipamiento"},
+{"$group": {
+    "_id": "$picks.equipamiento.objeto_id",
+    "equipado": {"$sum": 1},
+    "victorias": {"$sum": {"$cond": ["$picks.gano", 1, 0]}},
+    "campeones_set": {"$addToSet": "$picks.campeon_id"},
+    "posiciones_set": {"$addToSet": "$picks.posicion"}
+}},
+{"$lookup": {
+    "from": "objetos", "localField": "_id",
+    "foreignField": "_id", "as": "obj_doc"
+}}
+\end{lstlisting}
+
+Al colapsar las 161,865 piezas de equipamiento en ~197 objetos distintos antes del cruce con \texttt{objetos}, el tiempo de ejecución se mantiene en \textbf{536 ms} (solo 237 documentos examinados, frente a más de 6.5 s y $>$138,000 documentos si el \texttt{\$lookup} se ejecutara antes del \texttt{\$group}).
+
+% ============================================================================
+% 5. RESULTADOS Y PRUEBAS
+% ============================================================================
+\section{Resultados y Pruebas}
+
+\subsection{Validación integral y pruebas funcionales}
+Se validó el sistema de extremo a extremo contra la instancia activa de MongoDB 8 (\texttt{rs0}):
+\begin{enumerate}[leftmargin=1.2cm]
+    \item \textbf{Esquema e indexación:} verificación directa sobre MongoDB de las \textbf{6 colecciones} con validadores estrictos y \textbf{26 índices personalizados} (\texttt{index\_information()}).
+    \item \textbf{Carga desde \texttt{data/seed\_2026.json}:} ejecución limpia de \texttt{scripts/cargar\_seed\_2026.py} validando cada uno de los 2,505 mapas reales (Leaguepedia Cargo API 2026), 25,050 selecciones oficiales de campeones, 136,815 objetos equipados y 25,050 baratijas contra \texttt{\$jsonSchema}.
+    \item \textbf{Reglas de integridad y builds:} pruebas automatizadas confirmaron el bloqueo de borrado de objetos equipados (\texttt{IntegridadReferencialError}), la aceptación de 0--6 objetos + 0--1 baratija, el rechazo de $>6$ objetos, el rechazo de baratijas dentro de \texttt{objetos} y de objetos regulares dentro de \texttt{baratija}, la propagación en cascada al renombrar equipos hacia \texttt{torneos.fases.series} y el bloqueo de borrado de equipos con series activas.
+    \item \textbf{Interfaz y RBAC (\texttt{AppTest}):} verificación automatizada de renderizado de las \textbf{44 fases} y drafts con franjas de builds HTML/CSS sin errores (incluida la Gran Final de Worlds 2026 BLG 3--1 GEN con sus 4 mapas reales), ocultación de controles de escritura/sincronización para el rol \texttt{Analista} y cero advertencias de deprecación en Streamlit 1.68.
+\end{enumerate}
+
+\subsection{Resumen del conjunto de datos verificado (Temporada 2026)}
+Al ejecutar \texttt{make seed-2026} (\texttt{data/seed\_2026.json} alimentado con Leaguepedia Cargo API 2026 + API en vivo Riot Data Dragon), \texttt{rift\_ledger\_db} aloja:
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{16 regiones:} 6 ligas Tier 1 (LCK, LPL, LEC, LCS, CBLOL, LCP) y 10 ligas Tier 2.
+    \item \textbf{73 equipos:} 60 activos Tier 1, 6 históricos (\texttt{Disuelto} / \texttt{Cambio de nombre}) y 7 Tier 2.
+    \item \textbf{306 jugadores reales:} rosters completos 5/5 para los 60 equipos Tier 1 y 6 agentes libres (124 \textit{imports}, edad promedio 24.1 años, rango 19--32 años).
+    \item \textbf{173 campeones} y \textbf{218 objetos} (215 objetos regulares, incluidos ítems evolucionados de Grieta del Invocador, + 3 baratijas oficiales), sincronizados en vivo desde Riot Data Dragon (\texttt{parche\_actual = 16.24.1}).
+    \item \textbf{40 torneos oficiales (parches \texttt{26.01}--\texttt{26.20}):} 37 torneos locales de las 6 ligas Tier 1 más \textbf{First Stand 2026} (BLG 3--1 G2), \textbf{MSI 2026} (HLE 3--2 BLG) y \textbf{Worlds 2026} (BLG 3--1 GEN), totalizando \textbf{983 series reales}, \textbf{2,505 mapas oficiales} (25,050 picks reales con jugadores oficiales por mapa), \textbf{136,815 objetos equipados} y \textbf{25,050 baratijas}.
+\end{itemize}
+
+\subsection{Evaluación de rendimiento de los 10 pipelines (\texttt{explain})}
+La Tabla~\ref{tab:explain} reporta las métricas reales obtenidas mediante \texttt{make analitica} sobre \texttt{rift\_ledger\_db} usando \texttt{explain(verbosity="executionStats")}:
+
+{\small
+\begin{longtable}{C{0.6cm}L{5.1cm}L{1.9cm}C{1.2cm}L{1.9cm}R{1.5cm}R{1.6cm}}
+\toprule
+\textbf{\#} & \textbf{Pipeline analítico} & \textbf{Colección} & \textbf{Etapas} & \textbf{Acceso} & \textbf{Docs ex.} & \textbf{Tiempo} \\
+\midrule
+\endhead
+1  & Ranking equipos (premios/títulos)      & \texttt{torneos}   & 12 & \texttt{COLLSCAN} & 132    & 10 ms \\
+2  & Rendimiento en series y mapas          & \texttt{torneos}   & 16 & \texttt{COLLSCAN} & 160    & 37 ms \\
+3  & Dominancia regional (Intl.\ vs.\ Loc.) & \texttt{regiones}  & 6  & \texttt{COLLSCAN} & 1,519  & 78 ms \\
+4  & Demografía jugadores e imports         & \texttt{jugadores} & 2  & \texttt{COLLSCAN} & 306    & 3 ms \\
+5  & Palmarés jugadores (4 colecciones)     & \texttt{jugadores} & 10 & \texttt{IXSCAN}   & 940    & 94 ms \\
+6  & Formatos Bo1/Bo3/Bo5 y Silver Scrapes  & \texttt{torneos}   & 5  & \texttt{COLLSCAN} & 40     & 31 ms \\
+7  & Auto-join Splits (Reg.\ + Playoffs)    & \texttt{torneos}   & 6  & \texttt{IXSCAN}   & 35     & 7 ms \\
+8  & Meta campeones y drafts 5v5            & \texttt{torneos}   & 12 & \texttt{COLLSCAN} & 25,094 & 1,372 ms \\
+9  & Impacto Fearless Draft                 & \texttt{torneos}   & 12 & \texttt{COLLSCAN} & 40     & 137 ms \\
+10 & Meta objetos y baratijas en builds 5v5 & \texttt{torneos}   & 13 & \texttt{COLLSCAN} & 237    & 536 ms \\
+\bottomrule
+\caption{Métricas reales de ejecución mediante \texttt{explain(executionStats)} sobre \texttt{rift\_ledger\_db}.}
+\label{tab:explain}
+\end{longtable}
+}
+
+\subsection{Hallazgos analíticos destacados}
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Dominio competitivo 2026:} \textbf{Bilibili Gaming (BLG)} lidera el ranking global con \$2,055,000 USD, 4 títulos (incluyendo First Stand y Worlds 2026) y 80.6\% de \textit{winrate} en series (54--13), seguido de \textbf{Gen.G} (\$1,295,000 USD, 2 títulos de Playoffs LCK, 79.2\% WR, 38--10) y \textbf{Hanwha Life Esports} (\$825,000 USD, campeón de MSI 2026).
+    \item \textbf{Equilibrio regional Tier 1:} \textbf{LPL} (\$2,575,000 USD, 2 títulos internacionales) y \textbf{LCK} (\$2,560,000 USD, 1 título internacional) encabezan el circuito mundial, seguidas por \textbf{LEC} (\$1,020,000 USD), \textbf{LCS} (\$885,000 USD), \textbf{LCP} (\$560,000 USD) y \textbf{CBLOL} (\$400,000 USD).
+    \item \textbf{Meta competitivo y Fearless Draft:} Sobre 25,050 selecciones reales (\textbf{156 campeones distintos} jugados), lideran \textbf{Ryze} (667), \textbf{Jarvan IV} (644) y \textbf{Rumble} (632). Se registraron \textbf{51 series \textit{Silver Scrapes} (3--2 en Bo5)} y un \textbf{100.0\% de índice de diversidad} bajo Fearless Draft, pasando de \textbf{10.0} campeones únicos por serie (Bo1) a \textbf{24.0} (Bo3) y \textbf{38.0} (Bo5).
+    \item \textbf{Meta de objetos y visión:} Entre los 136,815 objetos equipados sobresalen \textbf{Botas de Mercurio} (5,107), \textbf{Centinela de Control} (4,968) y \textbf{Punteras de Acero Revestidas} (4,308); en visión (25,050 baratijas), \textbf{Lente del Oráculo} concentra 14,015 elecciones frente a \textbf{Alteración de Visión Lejana} (9,672) y \textbf{Centinela Invisible} (1,363).
+\end{itemize}
+
+\capturaOpcional{evidencia_analitica.png}{Pestaña \textit{Analítica y Consultas} mostrando gráficas interactivas Altair y el Inspector técnico de MongoDB (\texttt{explain}).}{ev_analitica}
+
+\capturaOpcional{evidencia_brackets.png}{Visualizador interactivo de brackets en español, drafts 5v5 y builds de 6 objetos + baratija dentro de la sección \textit{Torneos}.}{ev_brackets}
+
+% ============================================================================
+% 6. MANUAL DE USUARIO (RESUMEN OPERATIVO Y DOCUMENTO INDEPENDIENTE)
+% ============================================================================
+\section{Manual de Usuario}
+El \textbf{Manual de Usuario} exhaustivo --- con requisitos previos, instalación guiada, estructura de \texttt{data/seed\_2026.json}, guía visual de las 8 secciones y resolución de problemas --- se entrega como documento independiente en \texttt{doc/latex/RiftLedger\_Manual\_de\_Usuario.tex} (PDF: \texttt{doc/pdf/RiftLedger\_Manual\_de\_Usuario.pdf}). A modo de referencia rápida autocontenida, la Tabla~\ref{tab:resumen_operacion} resume los comandos esenciales de puesta en marcha y operación:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{L{3.9cm}L{10.9cm}}
+\toprule
+\textbf{Comando} & \textbf{Propósito operativo} \\
+\midrule
+\texttt{make instalar} & Levanta Docker (MongoDB 8 \texttt{rs0}), crea \texttt{.venv}, aplica 6 validadores y 26 índices, crea el admin RBAC y permite elegir Modo Pelado o Temporada 2026. \\
+\texttt{make seed-2026} & Carga \texttt{data/seed\_2026.json} y sincroniza en vivo campeones y objetos desde Riot Data Dragon conservando usuarios RBAC. \\
+\texttt{make sync-campeones} & Actualiza la colección \texttt{campeones} desde Riot Data Dragon (\texttt{parche\_actual}). \\
+\texttt{make sync-objetos} & Actualiza la colección \texttt{objetos} (objetos regulares y baratijas) desde Riot Data Dragon. \\
+\texttt{make run} & Inicia la interfaz web Streamlit en \url{http://localhost:8501} con login RBAC. \\
+\texttt{make analitica} & Ejecuta los 10 pipelines del Aggregation Framework con \texttt{explain(executionStats)} en terminal. \\
+\bottomrule
+\end{tabular}
+\caption{Resumen operativo de despliegue y ejecución de RiftLedger.}
+\label{tab:resumen_operacion}
+\end{table}
+
+% ============================================================================
+% 7. CONCLUSIONES
+% ============================================================================
+\section{Conclusiones}
+
+\subsection{Logros alcanzados}
+Se construyó una plataforma completa de gestión y analítica de LoL Esports sobre \textbf{MongoDB 8} que demuestra en producción los pilares de las bases de datos avanzadas: modelado documental híbrido y polimórfico (6 colecciones con \texttt{\$jsonSchema}/\texttt{oneOf}/\texttt{\$expr} y 26 índices), consistencia multi-documento con transacciones ACID en Replica Set \texttt{rs0}, seguridad nativa RBAC reflejada tanto en motor como en interfaz, sincronización viva con una API externa oficial (Riot Data Dragon para campeones, objetos y baratijas) y 10 pipelines analíticos optimizados e inspeccionables en tiempo real.
+
+\subsection{Limitaciones técnicas}
+\begin{itemize}[leftmargin=1.2cm]
+    \item El pipeline \#8 (\texttt{meta\_campeones\_y\_drafts}) desanida 21,670 selecciones incrustadas antes de cruzar con \texttt{campeones} ($\approx 1.15$ s); para históricos multianuales masivos convendría aplicar el mismo patrón de pre-agregación usado en el pipeline \#10 o materializar vistas incrementales con \texttt{\$merge}.
+    \item La sincronización de campeones y objetos depende de conectividad HTTPS hacia Riot Data Dragon; sin acceso a internet la aplicación continúa operando con los datos locales en MongoDB sin poder refrescar parches nuevos.
+\end{itemize}
+
+\subsection{Líneas futuras de mejora}
+\begin{itemize}[leftmargin=1.2cm]
+    \item Incorporar persistencia políglota añadiendo \textbf{Neo4j} para analizar redes de traspasos de jugadores entre clubes/regiones o \textbf{PySpark} para analítica histórica multi-temporada.
+    \item Automatizar la ingesta en vivo de estadísticas de mapa (oro por minuto, objetivos y daño) mediante conectores programados contra APIs oficiales de esports.
+    \item Integrar la batería de pruebas automatizadas en un flujo CI (GitHub Actions) validando esquemas, transacciones ACID, RBAC y renderizado de brackets en cada cambio.
+\end{itemize}
+
+\end{document}

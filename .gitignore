@@ -1,0 +1,57 @@
+# Entorno virtual aislado
+.venv/
+venv/
+
+# Cachés de Python y pruebas
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+
+# Configuración local de IDEs
+.idea/
+.vscode/
+*.iml
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+*~
+
+# Artefactos temporales de compilación LaTeX (conservar .tex, .bib, figuras y PDFs finales)
+doc/**/*.aux
+doc/**/*.log
+doc/**/*.out
+doc/**/*.toc
+doc/**/*.lof
+doc/**/*.lot
+doc/**/*.fls
+doc/**/*.fdb_latexmk
+doc/**/*.synctex.gz
+doc/**/*.bbl
+doc/**/*.blg
+doc/**/*.nav
+doc/**/*.snm
+doc/**/*.vrb
+out/
+
+# Volcados/respaldos pesados y paquetes de entrega (van a Google Drive / GitHub Releases)
+data/*.archive
+data/*.gz
+data/*.json
+!data/seed_2026.json
+data/*.bson
+*.zip
+dist/
+build/
+
+# Guía privada de estudio y defensa oral (no entregable)
+doc/latex/RiftLedger_Guia_Tecnica_Completa.tex
+doc/pdf/RiftLedger_Guia_Tecnica_Completa.pdf
